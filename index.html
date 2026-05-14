@@ -1,0 +1,637 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Welcome, Amadeus! Mandarin Vocab Game</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      min-height: 100vh;
+      font-family: Arial, Helvetica, sans-serif;
+      color: #1f2937;
+      background:
+        radial-gradient(circle at 15% 15%, rgba(255, 214, 102, 0.9), transparent 28%),
+        radial-gradient(circle at 85% 20%, rgba(255, 119, 119, 0.75), transparent 28%),
+        radial-gradient(circle at 50% 90%, rgba(94, 234, 212, 0.7), transparent 32%),
+        linear-gradient(135deg, #ffdf8c 0%, #ff9a8b 42%, #8bd3ff 100%);
+      overflow-x: hidden;
+    }
+
+    body::before {
+      content: "🌴  🛹  🌊  😎  🌮  🧋  🌴  🛹  🌊";
+      position: fixed;
+      top: 12px;
+      left: 0;
+      width: 200%;
+      font-size: 34px;
+      letter-spacing: 30px;
+      opacity: 0.18;
+      animation: floatMeme 35s linear infinite;
+      pointer-events: none;
+      white-space: nowrap;
+    }
+
+    @keyframes floatMeme {
+      from { transform: translateX(0); }
+      to { transform: translateX(-50%); }
+    }
+
+    .screen {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+    }
+
+    .start-card {
+      width: min(620px, 94vw);
+      padding: 38px 28px;
+      text-align: center;
+      background: rgba(255, 255, 255, 0.86);
+      border: 4px solid rgba(255, 255, 255, 0.9);
+      border-radius: 34px;
+      box-shadow: 0 24px 60px rgba(31, 41, 55, 0.24);
+      backdrop-filter: blur(10px);
+    }
+
+    .start-card h1 {
+      font-size: clamp(36px, 7vw, 68px);
+      line-height: 1;
+      margin-bottom: 16px;
+    }
+
+    .start-card p {
+      font-size: 20px;
+      line-height: 1.5;
+      margin-bottom: 26px;
+    }
+
+    .btn {
+      border: none;
+      cursor: pointer;
+      border-radius: 999px;
+      padding: 16px 28px;
+      font-size: 18px;
+      font-weight: 800;
+      color: white;
+      background: linear-gradient(135deg, #111827, #ef4444, #f59e0b);
+      box-shadow: 0 10px 24px rgba(31, 41, 55, 0.24);
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .btn:hover {
+      transform: translateY(-2px) scale(1.02);
+      box-shadow: 0 16px 30px rgba(31, 41, 55, 0.28);
+    }
+
+    .game {
+      display: none;
+      min-height: 100vh;
+      padding: 24px;
+    }
+
+    .layout {
+      max-width: 1280px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: 1.05fr 0.95fr;
+      gap: 22px;
+      align-items: stretch;
+    }
+
+    .panel {
+      background: rgba(255, 255, 255, 0.86);
+      border: 3px solid rgba(255, 255, 255, 0.9);
+      border-radius: 30px;
+      box-shadow: 0 18px 50px rgba(31, 41, 55, 0.2);
+      backdrop-filter: blur(10px);
+    }
+
+    .quiz-panel {
+      padding: 24px;
+      min-height: calc(100vh - 48px);
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .title {
+      font-size: 28px;
+      font-weight: 900;
+    }
+
+    .score-box {
+      padding: 10px 16px;
+      border-radius: 999px;
+      background: #111827;
+      color: white;
+      font-weight: 800;
+    }
+
+    .audio-box {
+      padding: 14px;
+      border-radius: 22px;
+      background: rgba(255, 247, 237, 0.92);
+      border: 2px dashed rgba(245, 158, 11, 0.7);
+    }
+
+    audio {
+      width: 100%;
+      display: block;
+    }
+
+    .question-count {
+      font-size: 16px;
+      font-weight: 800;
+      color: #6b7280;
+    }
+
+    .card {
+      flex: 1;
+      min-height: 180px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 26px;
+      border-radius: 28px;
+      background:
+        linear-gradient(135deg, rgba(255,255,255,0.94), rgba(255,237,213,0.94));
+      border: 4px solid #111827;
+      box-shadow: 8px 8px 0 rgba(17, 24, 39, 0.22);
+    }
+
+    .hanzi {
+      font-size: clamp(44px, 8vw, 88px);
+      font-weight: 950;
+      line-height: 1.05;
+      margin-bottom: 12px;
+    }
+
+    .pinyin {
+      font-size: clamp(22px, 4vw, 38px);
+      font-weight: 800;
+      color: #ef4444;
+    }
+
+    .options {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 14px;
+    }
+
+    .option {
+      min-height: 82px;
+      padding: 16px;
+      border-radius: 22px;
+      border: 4px solid transparent;
+      background: rgba(255, 255, 255, 0.92);
+      font-size: 20px;
+      font-weight: 850;
+      cursor: pointer;
+      box-shadow: 0 8px 18px rgba(31, 41, 55, 0.13);
+      transition: transform 0.12s ease, border-color 0.12s ease, background 0.12s ease;
+    }
+
+    .option:hover:not(:disabled) {
+      transform: translateY(-2px);
+      border-color: #111827;
+    }
+
+    .option:disabled {
+      cursor: not-allowed;
+      opacity: 0.95;
+    }
+
+    .option.correct {
+      border-color: #22c55e;
+      background: #dcfce7;
+    }
+
+    .option.wrong {
+      border-color: #ef4444;
+      background: #fee2e2;
+    }
+
+    .feedback {
+      min-height: 34px;
+      font-size: 20px;
+      font-weight: 900;
+      text-align: center;
+    }
+
+    .next-row {
+      display: flex;
+      gap: 12px;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+
+    .next-btn, .restart-btn {
+      display: none;
+    }
+
+    .lyrics-panel {
+      max-height: calc(100vh - 48px);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .lyrics-header {
+      padding: 20px 22px 12px;
+      border-bottom: 2px solid rgba(17, 24, 39, 0.12);
+    }
+
+    .lyrics-header h2 {
+      font-size: 28px;
+      margin-bottom: 6px;
+    }
+
+    .lyrics-header p {
+      color: #6b7280;
+      font-weight: 700;
+    }
+
+    .lyrics {
+      overflow-y: auto;
+      padding: 20px 24px 30px;
+      line-height: 1.55;
+      font-size: 19px;
+      font-weight: 750;
+      white-space: pre-line;
+    }
+
+    .final-card {
+      display: none;
+      text-align: center;
+      padding: 28px;
+      border-radius: 28px;
+      background: rgba(255,255,255,0.92);
+      border: 4px solid #111827;
+      box-shadow: 8px 8px 0 rgba(17, 24, 39, 0.22);
+    }
+
+    .final-card h2 {
+      font-size: clamp(32px, 6vw, 58px);
+      margin-bottom: 14px;
+    }
+
+    .final-card p {
+      font-size: 22px;
+      font-weight: 800;
+      margin-bottom: 18px;
+    }
+
+    @media (max-width: 900px) {
+      .layout {
+        grid-template-columns: 1fr;
+      }
+
+      .quiz-panel {
+        min-height: auto;
+      }
+
+      .lyrics-panel {
+        max-height: 520px;
+      }
+    }
+
+    @media (max-width: 560px) {
+      .game {
+        padding: 14px;
+      }
+
+      .layout {
+        gap: 14px;
+      }
+
+      .quiz-panel {
+        padding: 16px;
+      }
+
+      .options {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <section id="startScreen" class="screen">
+      <div class="start-card">
+        <h1>Welcome! Amadeus 😎</h1>
+        <p>Get ready for a goofy California-style Mandarin vocab game.<br />Click start, play the song, and choose the correct English meaning.</p>
+        <button class="btn" id="startBtn">Start the Game 🛹</button>
+      </div>
+    </section>
+
+    <section id="gameScreen" class="game">
+      <div class="layout">
+        <div class="panel quiz-panel">
+          <div class="topbar">
+            <div class="title">Mandarin Vocab Quest 🌴</div>
+            <div class="score-box" id="scoreBox">Score: 0 / 100</div>
+          </div>
+
+          <div class="audio-box">
+            <audio id="song" src="1.mp3" controls preload="auto"></audio>
+          </div>
+
+          <div class="question-count" id="questionCount">Question 1</div>
+
+          <div id="questionCard" class="card">
+            <div class="hanzi" id="hanzi">中文</div>
+            <div class="pinyin" id="pinyin">Zhōngwén</div>
+          </div>
+
+          <div id="options" class="options"></div>
+          <div id="feedback" class="feedback"></div>
+
+          <div class="next-row">
+            <button class="btn next-btn" id="nextBtn">Next ➜</button>
+            <button class="btn restart-btn" id="restartBtn">Play Again 🔁</button>
+          </div>
+
+          <div id="finalCard" class="final-card">
+            <h2 id="finalTitle">Nice!</h2>
+            <p id="finalText">You finished the game.</p>
+          </div>
+        </div>
+
+        <aside class="panel lyrics-panel">
+          <div class="lyrics-header">
+            <h2>Amadeus Song Lyrics 🎧</h2>
+            <p>Sing, vibe, and accidentally learn Chinese.</p>
+          </div>
+          <div class="lyrics">Amadeus 😎
+Amadeus 😎
+歡迎光臨台灣
+Huānyíng guānglín Táiwān
+
+我是美國人
+Wǒ shì Měiguórén
+我學中文 😆
+Wǒ xué Zhōngwén
+
+你是美國人嗎
+Nǐ shì Měiguórén ma？
+
+不～～～
+Bù～～～
+
+我是德國人 😎
+Wǒ shì Déguórén
+
+哈哈哈哈
+
+我有狗 🐶
+Wǒ yǒu gǒu
+
+你有狗嗎
+Nǐ yǒu gǒu ma？
+
+沒有 😭
+Méi yǒu
+
+我喜歡啤酒
+Wǒ xǐhuān píjiǔ
+
+我喜歡墨西哥菜 🌮
+Wǒ xǐhuān Mòxīgē cài
+
+Amadeus 喜歡中文
+Amadeus xǐhuān Zhōngwén
+
+我們學中文
+Wǒmen xué Zhōngwén
+
+他們也學中文
+Tāmen yě xué Zhōngwén
+
+你們學中文嗎 😎
+Nǐmen xué Zhōngwén ma？
+
+學！！！！
+Xué！！！！
+
+我的名字是阿曼德
+Wǒ de míngzi shì Āmàndé
+
+你的名字是什麼
+Nǐ de míngzi shì shénme？
+
+Amadeus 😎
+不要回美國
+
+先吃雞排 😆
+Xiān chī jīpái
+
+再學中文
+Zài xué Zhōngwén</div>
+        </aside>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const words = [
+      { hanzi: "國", pinyin: "guó", english: "country" },
+      { hanzi: "美國", pinyin: "Měiguó", english: "The USA" },
+      { hanzi: "美國人", pinyin: "Měiguórén", english: "American" },
+      { hanzi: "是", pinyin: "shì", english: "am / is / are" },
+      { hanzi: "吃", pinyin: "chī", english: "to eat" },
+      { hanzi: "菜", pinyin: "cài", english: "dish / vegetable / food" },
+      { hanzi: "喜歡", pinyin: "xǐhuān", english: "to like" },
+      { hanzi: "名字", pinyin: "míngzi", english: "name" },
+      { hanzi: "阿曼德", pinyin: "Āmàndé", english: "Amadeus / Amandé" },
+      { hanzi: "德國", pinyin: "Déguó", english: "Germany" },
+      { hanzi: "啤酒", pinyin: "píjiǔ", english: "beer" },
+      { hanzi: "墨西哥", pinyin: "Mòxīgē", english: "Mexico" },
+      { hanzi: "中文", pinyin: "Zhōngwén", english: "Chinese language" },
+      { hanzi: "學", pinyin: "xué", english: "to learn / study" },
+      { hanzi: "他 / 她", pinyin: "tā", english: "he / she" },
+      { hanzi: "他們", pinyin: "tāmen", english: "they" },
+      { hanzi: "我們", pinyin: "wǒmen", english: "we" },
+      { hanzi: "你們", pinyin: "nǐmen", english: "you guys" },
+      { hanzi: "不", pinyin: "bù", english: "no / not" },
+      { hanzi: "有", pinyin: "yǒu", english: "to have" },
+      { hanzi: "沒有", pinyin: "méiyǒu", english: "do not have / no" },
+      { hanzi: "狗", pinyin: "gǒu", english: "dog" },
+      { hanzi: "的", pinyin: "de", english: "possessive particle / 's" },
+      { hanzi: "我的", pinyin: "wǒ de", english: "my" },
+      { hanzi: "嗎", pinyin: "ma", english: "yes/no question particle" },
+      { hanzi: "個", pinyin: "gè", english: "measure word" },
+      { hanzi: "我喜歡＿＿", pinyin: "wǒ xǐhuān ____", english: "I like ____" },
+      { hanzi: "歡迎光臨", pinyin: "huānyíng guānglín", english: "welcome" },
+      { hanzi: "台灣", pinyin: "Táiwān", english: "Taiwan" },
+      { hanzi: "雞排", pinyin: "jīpái", english: "fried chicken cutlet" },
+      { hanzi: "先", pinyin: "xiān", english: "first" },
+      { hanzi: "再", pinyin: "zài", english: "then / again" },
+      { hanzi: "哈哈", pinyin: "hāhā", english: "haha" },
+      { hanzi: "也", pinyin: "yě", english: "also" },
+      { hanzi: "什麼", pinyin: "shénme", english: "what" },
+      { hanzi: "不要", pinyin: "bú yào", english: "do not want / don't" },
+      { hanzi: "你的", pinyin: "nǐ de", english: "your" }
+    ];
+
+    let quiz = [];
+    let currentIndex = 0;
+    let correctCount = 0;
+    let answered = false;
+
+    const startScreen = document.getElementById("startScreen");
+    const gameScreen = document.getElementById("gameScreen");
+    const startBtn = document.getElementById("startBtn");
+    const song = document.getElementById("song");
+    const scoreBox = document.getElementById("scoreBox");
+    const questionCount = document.getElementById("questionCount");
+    const hanzi = document.getElementById("hanzi");
+    const pinyin = document.getElementById("pinyin");
+    const options = document.getElementById("options");
+    const feedback = document.getElementById("feedback");
+    const nextBtn = document.getElementById("nextBtn");
+    const restartBtn = document.getElementById("restartBtn");
+    const finalCard = document.getElementById("finalCard");
+    const questionCard = document.getElementById("questionCard");
+    const finalTitle = document.getElementById("finalTitle");
+    const finalText = document.getElementById("finalText");
+
+    function shuffle(array) {
+      const copy = [...array];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    function startGame() {
+      quiz = shuffle(words);
+      currentIndex = 0;
+      correctCount = 0;
+      answered = false;
+      startScreen.style.display = "none";
+      gameScreen.style.display = "block";
+      finalCard.style.display = "none";
+      questionCard.style.display = "flex";
+      options.style.display = "grid";
+      restartBtn.style.display = "none";
+      nextBtn.style.display = "none";
+      updateScore();
+      showQuestion();
+      song.volume = 0.35;
+      song.play().catch(() => {
+        feedback.textContent = "Press play on the music bar if the song does not start.";
+      });
+    }
+
+    function showQuestion() {
+      answered = false;
+      nextBtn.style.display = "none";
+      feedback.textContent = "";
+
+      const item = quiz[currentIndex];
+      hanzi.textContent = item.hanzi;
+      pinyin.textContent = item.pinyin;
+      questionCount.textContent = `Question ${currentIndex + 1} / ${quiz.length}`;
+
+      const wrongOptions = shuffle(words.filter(word => word.english !== item.english))
+        .slice(0, 3)
+        .map(word => word.english);
+
+      const allOptions = shuffle([item.english, ...wrongOptions]);
+      options.innerHTML = "";
+
+      allOptions.forEach(optionText => {
+        const button = document.createElement("button");
+        button.className = "option";
+        button.textContent = optionText;
+        button.addEventListener("click", () => chooseAnswer(button, optionText, item.english));
+        options.appendChild(button);
+      });
+    }
+
+    function chooseAnswer(button, selected, correct) {
+      if (answered) return;
+      answered = true;
+
+      const buttons = document.querySelectorAll(".option");
+      buttons.forEach(btn => {
+        btn.disabled = true;
+        if (btn.textContent === correct) {
+          btn.classList.add("correct");
+        }
+      });
+
+      if (selected === correct) {
+        correctCount++;
+        button.classList.add("correct");
+        feedback.textContent = "Correct! California Mandarin power 😎";
+      } else {
+        button.classList.add("wrong");
+        feedback.textContent = `Oops! Correct answer: ${correct}`;
+      }
+
+      updateScore();
+      nextBtn.style.display = "inline-block";
+    }
+
+    function updateScore() {
+      const score = Math.round((correctCount / words.length) * 100);
+      scoreBox.textContent = `Score: ${score} / 100`;
+    }
+
+    function nextQuestion() {
+      currentIndex++;
+      if (currentIndex >= quiz.length) {
+        endGame();
+      } else {
+        showQuestion();
+      }
+    }
+
+    function endGame() {
+      const score = Math.round((correctCount / words.length) * 100);
+      questionCard.style.display = "none";
+      options.style.display = "none";
+      nextBtn.style.display = "none";
+      finalCard.style.display = "block";
+      restartBtn.style.display = "inline-block";
+      questionCount.textContent = "Game finished!";
+      feedback.textContent = "";
+
+      if (score >= 90) {
+        finalTitle.textContent = "Nice! You crushed it 😎";
+        finalText.textContent = `Final Score: ${score}/100. Taiwan is not ready for Amadeus.`;
+      } else if (score >= 70) {
+        finalTitle.textContent = "Pretty good! 🛹";
+        finalText.textContent = `Final Score: ${score}/100. Keep vibing and review the song again.`;
+      } else {
+        finalTitle.textContent = "Keep going! 🌴";
+        finalText.textContent = `Final Score: ${score}/100. Play again and let the song brainwash you.`;
+      }
+    }
+
+    startBtn.addEventListener("click", startGame);
+    nextBtn.addEventListener("click", nextQuestion);
+    restartBtn.addEventListener("click", startGame);
+  </script>
+</body>
+</html>
